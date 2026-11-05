@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi" data-sc="normal">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo MRAG-1914 - thẻ host gây khoảng trắng / lệch lớp</title>
+<style>
+/* ===== Trang "khách hàng" giả lập ===== */
+html { background: #fca5a5; }                 /* nền html màu hồng: khoảng trắng thừa sẽ lộ màu này */
+body { margin: 0; background: #fff; font: 15px/1.6 "Segoe UI","Noto Sans JP",sans-serif; color: #1f2933; }
+header.site { background: #1d4ed8; color: #fff; padding: 14px 20px; font-weight: 700; }
+main { padding: 20px; max-width: 760px; }
+footer.site { background: #111827; color: #fff; padding: 20px; }
+.panel { position: sticky; top: 0; z-index: 200; background: #fef3c7; border-bottom: 1px solid #f59e0b; padding: 10px 20px; font-size: 13px; }
+.panel select, .panel button { font: inherit; padding: 3px 6px; margin-right: 8px; }
+#result { margin-top: 6px; font-weight: 700; }
+.bad { color: #b91c1c; } .good { color: #047857; }
+table { border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+td, th { border: 1px solid #d1d5db; padding: 4px 8px; text-align: center; }
+/* thanh cookie của trang: z-index 100, nằm dưới cùng bên trái nơi widget đặt */
+.cookie { position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 100; background: rgba(17,24,39,.88); color: #fff; padding: 12px 100px; }
+
+/* ===== Các kiểu CSS "xử lý không khéo" của trang khách ===== */
+html[data-sc="body-flex-gap"] body { display: flex; flex-direction: column; gap: 40px; min-height: 100vh; }
+html[data-sc="html-flex-gap"] { display: flex; flex-direction: column; gap: 40px; }
+html[data-sc="sibling-margin"] body > * + * { margin-top: 40px; }
+html[data-sc="sibling-margin"] html > body ~ *, html[data-sc="sibling-margin"] body ~ * { margin-top: 40px; }
+
+/* ===== Thẻ host mô phỏng của widget ===== */
+#host .launcher { position: fixed; left: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%;
+  background: #0f766e; z-index: 9999; box-shadow: 0 6px 20px rgba(0,0,0,.3); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+#host[data-mode="html-fixed"]   { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+#host[data-mode="html-fixed-z"] { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 2147483647; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <b>Demo:</b>
+  CSS của trang:
+  <select id="sc">
+    <option value="normal">Bình thường</option>
+    <option value="body-flex-gap">body flex + gap 40px</option>
+    <option value="html-flex-gap">html flex + gap 40px</option>
+    <option value="sibling-margin">margin-top 40px cho phần tử anh em</option>
+  </select>
+  Cách gắn thẻ host:
+  <select id="mode">
+    <option value="none">Không có host (đối chứng)</option>
+    <option value="body-static">Con của &lt;body&gt;, static (cũ)</option>
+    <option value="html-static">Con của &lt;html&gt;, static (hiện tại, không có Popover)</option>
+    <option value="html-fixed">&lt;html&gt;, fixed 0x0 (đề xuất)</option>
+    <option value="html-fixed-z">&lt;html&gt;, fixed 0x0 + z-index tối đa (đề xuất đầy đủ)</option>
+  </select>
+  <button id="matrix">Chạy bảng so sánh tất cả</button>
+  <div id="result"></div>
+</div>
+
+<header class="site">Acme Travel (trang khách giả lập)</header>
+<main>
+  <h1>旅のご相談はチャットボットへ</h1>
+  <p>Cuộn xuống cuối trang. Nếu thẻ host làm thừa khoảng trắng, bạn sẽ thấy <b>dải màu hồng</b> bên dưới footer (đó là nền của &lt;html&gt;).</p>
+  <p>Launcher xanh teal nằm góc trái dưới. Thanh cookie đen (z-index 100) cũng nằm ở đó: khi host là một lớp riêng (fixed, z-index auto), thanh cookie sẽ <b>đè lên launcher</b>.</p>
+  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.</p>
+</main>
+<footer class="site">&copy; Acme Travel (footer: bên dưới không được có khoảng trắng)</footer>
+<div class="cookie">Thanh cookie của trang (z-index 100)</div>
+
+<script>
+const root = document.documentElement;
+const $ = (id) => document.getElementById(id);
+let host = null;
+
+function unmount() { if (host) { host.remove(); host = null; } }
+function mount(mode) {
+  unmount();
+  if (mode === "none") return;
+  host = document.createElement("div");
+  host.id = "host";
+  host.dataset.mode = mode;
+  host.innerHTML = '<div class="launcher">💬</div>';
+  (mode === "body-static" ? document.body : root).appendChild(host);
+}
+const height = () => root.scrollHeight;
+
+function diffFor(mode) {          // chênh lệch chiều cao trang so với khi không có host
+  unmount(); const base = height();
+  mount(mode); const h = height();
+  return h - base;
+}
+function update() {
+  root.dataset.sc = $("sc").value;
+  const mode = $("mode").value;
+  const d = diffFor(mode);        // diffFor đã gắn host đúng mode
+  const el = $("result");
+  el.className = d > 0 ? "bad" : "good";
+  el.textContent = mode === "none"
+    ? "Đối chứng: chiều cao trang = " + height() + "px"
+    : (d > 0 ? "LỖI: trang cao thêm " + d + "px (khoảng trắng thừa ở cuối trang)" : "OK: không thừa khoảng trắng (chênh lệch 0px)");
+}
+$("sc").onchange = update; $("mode").onchange = update;
+
+$("matrix").onclick = () => {
+  const keep = [$("sc").value, $("mode").value];
+  const scs = [...$("sc").options].map(o => o.value);
+  const modes = [...$("mode").options].map(o => o.value).filter(m => m !== "none");
+  let html = "<table><tr><th>CSS của trang \\ cách gắn host</th>" + modes.map(m => "<th>" + m + "</th>").join("") + "</tr>";
+  for (const sc of scs) {
+    root.dataset.sc = sc;
+    html += "<tr><td>" + sc + "</td>" + modes.map(m => {
+      const d = diffFor(m);
+      return '<td class="' + (d > 0 ? "bad" : "good") + '">+' + d + "px</td>";
+    }).join("") + "</tr>";
+  }
+  $("result").className = ""; $("result").innerHTML = html + "</table>";
+  $("sc").value = keep[0]; $("mode").value = keep[1]; root.dataset.sc = keep[0]; mount(keep[1]);
+};
+update();
+</script>
+</body>
+</html>
